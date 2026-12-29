@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>START-PS™ Post-Secondary Transition Readiness Inventories</title>
+  <style>
+    :root {
+      --navy: #1b365d;
+      --light-bg: #f4f7fa;
+      --border: #cbd5e1;
+      --red: #d93829;
+      --amber: #e09f1f;
+      --green: #388e3c;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--light-bg);
+      color: #1e293b;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    .header {
+      background: var(--navy);
+      color: #fff;
+      padding: 24px 30px;
+    }
+    .header h1 { margin: 5px 0; font-size: 1.5rem; }
+    .header p { margin: 0; opacity: 0.9; font-size: 0.9rem; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .step-page { display: none; padding: 30px; }
+    .step-page.active { display: block; }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      padding: 30px;
+    }
+    .role-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .role-card h2 { margin-top: 0; color: var(--navy); font-size: 1.2rem; }
+    .role-card p { font-size: 0.92rem; color: #475569; margin-bottom: 20px; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 15px;
+      background: #f8fafc;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .meta-grid label { font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 4px; }
+    .meta-grid input {
+      width: 100%; padding: 8px; border: 1px solid var(--border);
+      border-radius: 5px; box-sizing: border-box; font-size: 1rem;
+    }
+    .id-badge {
+      background: #e0f2fe; border: 1px solid #0284c7; color: #0369a1;
+      padding: 8px 12px; border-radius: 6px; font-weight: 700; font-size: 1.1rem;
+      letter-spacing: 0.5px;
+    }
+    .progress-bar {
+      background: #e2e8f0; height: 8px; border-radius: 4px; margin-bottom: 18px; overflow: hidden;
+    }
+    .progress-fill { background: var(--navy); height: 100%; transition: width 0.3s ease; }
+
+    .section-banner {
+      background: var(--navy); color: #fff; padding: 12px 18px;
+      border-radius: 6px 6px 0 0; font-weight: 700;
+    }
+    .section-sub {
+      background: #e2e8f0; padding: 8px 18px; font-style: italic;
+      font-size: 0.9rem; margin-bottom: 12px;
+    }
+    .question-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; padding: 12px 10px; border-bottom: 1px solid #e2e8f0;
+      gap: 12px;
+    }
+    .question-text { flex: 1 1 52%; font-size: 0.95rem; }
+    .options { display: flex; gap: 8px; flex-wrap: wrap; }
+    .options label {
+      display: flex; align-items: center; gap: 4px; background: #f1f5f9;
+      padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem;
+    }
+    .options input[type="radio"]:checked + span { font-weight: 700; color: var(--navy); }
+
+    .nav-buttons {
+      display: flex; justify-content: space-between; margin-top: 25px; padding-top: 15px;
+      border-top: 1px solid var(--border); gap: 10px; flex-wrap: wrap;
+    }
+    button {
+      background: var(--navy); color: #fff; border: none; padding: 12px 22px;
+      border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    button.secondary { background: #64748b; }
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+    @media (max-width: 768px) { .report-grid { grid-template-columns: 1fr; } }
+
+    .card { border: 1px solid var(--border); border-radius: 8px; padding: 20px; background: #fff; }
+    .bar-item { margin-bottom: 18px; }
+    .bar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 600; font-size: 0.92rem; }
+    .bar-track { background: #e2e8f0; height: 12px; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; transition: width 0.4s ease; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+
+    .tier-pill { font-size: 0.72rem; padding: 3px 8px; border-radius: 12px; font-weight: 600; white-space: nowrap; }
+    .tier-high { background: #fee2e2; color: #b91c1c; }
+    .tier-mid { background: #fef3c7; color: #b45309; }
+    .tier-low { background: #dcfce7; color: #15803d; }
+
+    table.score-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table.score-table th { background: var(--navy); color: #fff; text-align: left; padding: 8px; }
+    table.score-table td { padding: 8px; border-bottom: 1px solid #e2e8f0; }
+
+    .status-banner {
+      padding: 14px 18px; border-radius: 6px; margin-top: 16px; font-weight: 600; display: none;
+    }
+    .status-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; display: block; }
+    .status-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; display: block; }
+
+    @media print {
+      .nav-buttons, .no-print { display: none !important; }
+      .step-page { display: block !important; page-break-after: always; }
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <p>ACCESSIBLE EDUCATION • POST-SECONDARY TRANSITION READINESS (76-ITEM ACCESSIBLE EDITION)</p>
+      <h1 id="main-title">START-PS™ Online Inventory Portal</h1>
+      <p id="main-subtitle">Select your respondent role below to begin. Start with the Student Inventory to generate an anonymous linking ID.</p>
+    </div>
+
+    <!-- LANDING / ROLE SELECTION VIEW -->
+    <div id="landing-view" class="view active">
+      <div class="role-grid">
+        <div class="role-card">
+          <div>
+            <h2>1. START-S™: Student</h2>
+            <p>Student Self-Report Inventory. Automatically generates a unique anonymous Client ID (<code>SPS-XXXXXX</code>) to share with your teacher and parent.</p>
+          </div>
+          <button type="button" onclick="startRole('Student')">Start Student Form →</button>
+        </div>
+
+        <div class="role-card">
+          <div>
+            <h2>2. START-T™: Teacher / Counsellor</h2>
+            <p>Educator Inventory with <code>N/A (Not Observed)</code> scoring adjustment. Enter the student's anonymous Client ID to link responses.</p>
+          </div>
+          <button type="button" onclick="startRole('Teacher')">Start Teacher Form →</button>
+        </div>
+
+        <div class="role-card">
+          <div>
+            <h2>3. START-P™: Parent / Caregiver</h2>
+            <p>Home &amp; Community Inventory. Enter your youth's anonymous Client ID to link your responses with the student and educator.</p>
+          </div>
+          <button type="button" onclick="startRole('Parent')">Start Parent Form →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVE FORM VIEW -->
+    <div id="form-view" class="view">
+      <form id="active-formspree-form" method="POST">
+        <input type="hidden" id="fs_respondent_role" name="respondent_role" value="Student">
+        <input type="hidden" id="fs_subject" name="_subject" value="START-PS Submission">
+
+        <input type="hidden" id="score_independence_raw" name="independence_raw">
+        <input type="hidden" id="score_independence_readiness" name="independence_readiness">
+        <input type="hidden" id="score_independence_need" name="independence_need">
+        <input type="hidden" id="score_learning_raw" name="learning_raw">
+        <input type="hidden" id="score_learning_readiness" name="learning_readiness">
+        <input type="hidden" id="score_learning_need" name="learning_need">
+        <input type="hidden" id="score_environment_raw" name="environment_raw">
+        <input type="hidden" id="score_environment_readiness" name="environment_readiness">
+        <input type="hidden" id="score_environment_need" name="environment_need">
+        <input type="hidden" id="score_social_raw" name="social_raw">
+        <input type="hidden" id="score_social_readiness" name="social_readiness">
+        <input type="hidden" id="score_social_need" name="social_need">
+        <input type="hidden" id="score_advocacy_raw" name="advocacy_raw">
+        <input type="hidden" id="score_advocacy_readiness" name="advocacy_readiness">
+        <input type="hidden" id="score_advocacy_need" name="advocacy_need">
+        <input type="hidden" id="score_overall_readiness" name="overall_readiness">
+        <input type="hidden" id="score_overall_need" name="overall_need">
+
+        <div style="padding: 25px 30px 0;">
+          <div style="margin-bottom: 14px;" class="no-print">
+            <button type="button" class="secondary" style="padding: 6px 12px; font-size: 0.85rem;" onclick="resetToHome()">← Switch Role</button>
+          </div>
+          <div class="meta-grid" id="meta-grid-container"></div>
+          <p id="instructions-text"></p>
+        </div>
+
+        <div id="sections-container"></div>
+
+        <!-- FINAL PRIORITY GRAPH & REPORT PAGE -->
+        <div class="step-page" id="report-step">
+          <div class="section-banner" id="report-banner">START-PS™ Focus &amp; Support Priority Report</div>
+          <div class="section-sub" id="report-meta"></div>
+
+          <div class="report-grid">
+            <div class="card">
+              <h3 style="margin-top:0;">Priority Focus Areas</h3>
+              <div id="priority-bars"></div>
+            </div>
+            <div class="card">
+              <h3 style="margin-top:0;">Domain Score Breakdown</h3>
+              <table class="score-table">
+                <thead>
+                  <tr><th>Domain</th><th id="th-max">Raw Score</th><th>Readiness</th><th>Focus Need</th><th>Priority Tier</th></tr>
+                </thead>
+                <tbody id="breakdown-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;">
+            <label style="font-weight:700; display:block; margin-bottom:6px;">Transition Planning Notes &amp; Priority Goals:</label>
+            <textarea name="transition_notes" rows="4" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px;"></textarea>
+          </div>
+
+          <div id="submit-status" class="status-banner"></div>
+
+          <div class="nav-buttons no-print">
+            <button type="button" class="secondary" onclick="window.print()">Print / Save Focus Report as PDF</button>
+            <button type="submit" id="submit-btn" style="background:#15803d;">Submit Inventory ✓</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+const FORMSPREE_ENDPOINTS = {
+  Student: "https://formspree.io/f/xjyrlddj",
+  Teacher: "https://formspree.io/f/xwlbyjdq",
+  Parent:  "https://formspree.io/f/xzegoqlp"
+};
+
+const FORM_CONFIG = {
+  Student: {
+    roleVal: "Student",
+    code: "START-S™",
+    title: "START-S™: Student Self-Report Inventory (Post-Secondary)",
+    instructions: "Rate each statement honestly based on how often you currently do this independently using <strong>0 = Never</strong>, <strong>1 = Sometimes</strong>, <strong>2 = Often</strong>, or <strong>3 = Always / Almost Always</strong>.",
+    meta2Label: "Grade / Program:",
+    meta2Name: "grade_program",
+    subtitles: [
+      "Executive functioning, daily living, health routines, and self-management in a post-secondary setting.",
+      "Post-secondary study habits, note-taking, test-taking, and academic self-direction.",
+      "Sensory regulation, adaptability, and energy stamina for post-secondary schedules.",
+      "Navigating group projects, roommates, adult social boundaries, and emotional regulation.",
+      "Understanding disability, arranging accommodations, and communicating with instructors."
+    ],
+    items: {"1": "I can finish assignments without adult reminders.", "2": "I start my work and study sessions without being prompted.", "3": "I come to class ready to learn with the necessary materials and a charged device.", "4": "I can switch between tasks or classes without needing help to get started.", "5": "I can use public transit (city bus) or navigate a large campus and community on my own.", "6": "I use a syllabus, calendar, or app to track my schedule and due dates with little help.", "7": "I can plan meals and grocery shop on my own.", "8": "I can prepare and cook a basic meal on my own.", "9": "I can call, email, or message to book my own appointments (e.g., doctor, academic advisor).", "10": "I can locate campus services (e.g., health clinic, library, accessibility office) and attend appointments alone.", "11": "I keep my living and study spaces organized and clean up after myself.", "12": "I can sort, wash, dry, and fold my own laundry.", "13": "I can follow a budget and manage my own money.", "14": "I maintain daily hygiene (showering, brushing teeth, clean clothes) without reminders.", "15": "I can limit screen time or hobbies so I can get my schoolwork done.", "16": "I manage my time well enough to arrive on time for classes and commitments.", "17": "I maintain a consistent sleep schedule and manage any daily medications or health routines independently.", "18": "I recognize online scams, phishing emails, and unsafe financial requests, and protect my personal information online.", "19": "I understand new information when I read textbooks or course materials on my own.", "20": "I can follow along and process information during a live lecture.", "21": "I know how to use hands-on practice or assistive technology to help me learn.", "22": "I use visuals, outlines, mind maps, or flashcards to help me understand new or complex topics.", "23": "I can complete a multi-step assignment using a rubric or syllabus without step-by-step teacher guidance.", "24": "I take clear, dated, and organized notes during lectures that I can understand later.", "25": "I read test and assignment instructions carefully, paying attention to important information and specific instructions (e.g., compare, list).", "26": "I prioritize my study time based on deadlines and how much an assignment is worth.", "27": "I break large projects into smaller chunks and avoid cramming for exams.", "28": "I proofread my work and check my tests for errors before submitting them.", "29": "I submit completed work that accurately reflects my knowledge.", "30": "I submit my assignments on time without needing extensions due to planning difficulties.", "31": "I know how to study for different test formats (e.g., multiple choice, essays, lab exams).", "32": "I am able to ensure my behaviour does not interfere with the learning of others during class.", "33": "I participate and answer questions appropriately in class or seminars.", "34": "I can push through mandatory courses or topics even when they are not my special interest.", "35": "I have strategies to stay engaged during long lectures on topics I find uninteresting.", "36": "I can identify key concepts in a lecture or reading to know what to focus on for exams.", "37": "I can stay focused in large classes or busy study spaces despite noises, lights, or smells.", "38": "When lighting is too bright (e.g., fluorescent lights), I have a plan to manage it (e.g., tinted glasses, seating choice).", "39": "I have effective strategies for managing noise sensitivity (e.g., noise-cancelling headphones, quiet library zones).", "40": "If a smell bothers me in a classroom or dorm, I know how to handle it appropriately.", "41": "I can recognize what I need to learn effectively and adapt my habits to fit different teaching styles and classroom environments.", "42": "I am good at teaching myself new material during independent study hours.", "43": "I can stay on track in online, hybrid, or asynchronous courses.", "44": "I can manage a schedule with long gaps between classes or back-to-back lectures.", "45": "I can find and use quiet spaces on campus (like library carrels) to decompress and self-regulate.", "46": "I know which sensory tools or calming strategies help me focus, and I use them discreetly when needed.", "47": "I can pace my energy through a full week of classes without hitting academic burnout.", "48": "I plan ahead and can handle noise, crowds, or changes on my way to campus so I stay calm and ready to learn.", "49": "I can recognize early signs of sensory overload or stress and take action before getting overwhelmed.", "50": "I have a reliable support network of friends or peers.", "51": "I feel comfortable working alongside others in group projects or study groups.", "52": "I am open to meeting new people in classes, clubs, or residence.", "53": "I can get along with different types of people, including assigned group members or roommates.", "54": "I know how to start a conversation with classmates or peers I know.", "55": "I know how to connect with classmates to exchange contact info or share missed notes.", "56": "I can communicate appropriately with professors, TAs, and campus staff.", "57": "I recognize when I need social downtime and can set boundaries with friends or roommates.", "58": "I pick up on verbal cues during class discussions and group work.", "59": "I can read body language to tell when someone is busy or doesn't want to talk.", "60": "I understand adult social boundaries (personal space, appropriate email etiquette, sharing personal info).", "61": "I do my fair share of work and meet group deadlines during collaborative projects.", "62": "I know how to find campus clubs or communities that share my interests.", "63": "I handle disagreements or frustration in class or group work without yelling or shutting down.", "64": "I recognize when I am becoming frustrated and use healthy coping strategies to calm down.", "65": "I can tell right away when I am falling behind or confused by course material.", "66": "I know how to send a professional email or attend office hours to ask a professor for help.", "67": "I ask for help early, rather than waiting until I am failing a course.", "68": "I know who to contact for different issues (e.g., professor vs. academic advisor vs. accessibility counsellor).", "69": "I can clearly identify and communicate what help or clarification I need.", "70": "I understand my disability and how it impacts my learning.", "71": "I can explain my learning needs to professors without feeling ashamed.", "72": "I know which academic accommodations I need (e.g., extra test time, note-taking software, quiet room).", "73": "I know how to register with Accessibility Services and book my test accommodations in advance.", "74": "I feel comfortable communicating with instructors at the start of the semester about my accommodation letter.", "75": "I know when I need to step away to recharge and have a plan to catch up on missed info.", "76": "I feel comfortable asking the professor to explain when an assignment or feedback is unclear."}
+  },
+  Teacher: {
+    roleVal: "Teacher / Counsellor",
+    code: "START-T™",
+    title: "START-T™: Teacher / Counsellor Inventory (Post-Secondary)",
+    instructions: "Rate observed skills using <strong>0 = Never</strong>, <strong>1 = Sometimes</strong>, <strong>2 = Often</strong>, or <strong>3 = Always</strong>. Check <strong>N/A (Not Observed)</strong> for home or course skills not directly observed—each N/A subtracts 3 points from Adjusted Max so the score is never penalized.",
+    meta2Label: "Educator Role:",
+    meta2Name: "educator_role",
+    subtitles: [
+      "Classroom executive functioning, self-initiation, health routines, and daily living readiness.",
+      "Academic self-direction, note-taking, assessment literacy, and classroom focus.",
+      "Sensory regulation, adaptability to instructional styles, and academic stamina.",
+      "Group collaboration, peer communication, boundaries, and emotional self-control.",
+      "Help-seeking, disability awareness, and post-secondary accommodation readiness."
+    ],
+    items: {"1": "Finishes assignments without adult reminders.", "2": "Starts classwork and independent study tasks without prompting.", "3": "Arrives to class ready to learn with necessary materials and charged devices.", "4": "Transitions between tasks or classes without needing adult help to get started.", "5": "Demonstrates readiness to use public transit (city bus) or navigate a large campus independently.", "6": "Uses a syllabus, calendar, or planner to track schedules and due dates independently.", "7": "Demonstrates foundational meal-planning awareness.", "8": "Demonstrates foundational food-preparation skills (e.g., in life skills/culinary settings or planning).", "9": "Independently schedules meetings with guidance, resource staff, or advisors.", "10": "Locates school/campus support services and attends scheduled appointments independently.", "11": "Maintains organized workspace, binder, and digital files.", "12": "Demonstrates independent daily living readiness (e.g., sorting/washing/folding laundry awareness).", "13": "Demonstrates basic budgeting and financial literacy skills.", "14": "Maintains appropriate daily hygiene and self-care routines.", "15": "Manages personal devices/screen time appropriately during work blocks.", "16": "Arrives on time for classes and scheduled commitments.", "17": "Demonstrates awareness of sleep routines and independent health/medication self-management.", "18": "Demonstrates digital citizenship, online safety awareness, and protection of personal information.", "19": "Comprehends new information when reading course texts independently.", "20": "Follows along and processes information during live lectures or lessons.", "21": "Uses hands-on practice or assistive technology effectively to learn.", "22": "Uses visuals, outlines, mind maps, or flashcards to understand new or complex topics.", "23": "Completes multi-step assignments using a rubric or syllabus without step-by-step teacher guidance.", "24": "Takes clear, dated, and organized notes during lessons.", "25": "Reads test and assignment instructions carefully, paying attention to specific directional words (e.g., compare, list).", "26": "Prioritizes study time based on deadlines and assignment weighting.", "27": "Breaks large projects into smaller chunks and avoids last-minute cramming.", "28": "Proofreads work and checks tests for errors before submitting.", "29": "Submits completed work that accurately reflects their knowledge.", "30": "Submits assignments on time without needing extensions due to planning difficulties.", "31": "Applies effective study strategies across varied test formats (multiple choice, essays, practicals).", "32": "Ensures their behaviour does not interfere with the learning of others during class.", "33": "Participates and answers questions appropriately in class discussions.", "34": "Persists through mandatory coursework even when outside their preferred interests.", "35": "Uses strategies to stay engaged during longer lessons on non-preferred topics.", "36": "Identifies key concepts in lectures and readings when preparing for assessments.", "37": "Maintains focus in larger classes or busy workspaces despite noises, lights, or smells.", "38": "Uses proactive strategies to manage lighting sensitivity (e.g., seating choice, tinted lenses).", "39": "Uses effective strategies for noise sensitivity (e.g., headphones during independent work, quiet rooms).", "40": "Handles environmental smells or sensory irritants in shared spaces appropriately.", "41": "Recognizes what they need to learn effectively and adapts habits to fit different teaching styles and classroom environments.", "42": "Demonstrates strong self-directed learning during independent study periods.", "43": "Stays on track in online, hybrid, or asynchronous coursework.", "44": "Manages unstructured time blocks or transitions between classes effectively.", "45": "Uses designated quiet spaces appropriately to decompress and self-regulate.", "46": "Uses sensory tools or calming strategies discreetly without disrupting instruction.", "47": "Paces energy across the school week without hitting academic burnout.", "48": "Plans ahead and handles noise, crowds, or transit changes during commute so they arrive calm and ready to learn.", "49": "Recognizes early signs of sensory overload or stress and takes proactive steps before becoming overwhelmed.", "50": "Maintains a reliable peer support network at school.", "51": "Collaborates constructively with peers during group projects or study groups.", "52": "Demonstrates openness to meeting new peers in classes or extracurriculars.", "53": "Works respectfully with diverse peers, including assigned group members.", "54": "Initiates conversations appropriately with familiar peers.", "55": "Connects with classmates to exchange contact info or obtain missed notes.", "56": "Communicates respectfully and professionally with teachers, counsellors, and staff.", "57": "Recognizes when social downtime is needed and sets appropriate boundaries.", "58": "Picks up on verbal cues during class discussions and group work.", "59": "Reads body language cues from peers and instructors accurately.", "60": "Respects adult social boundaries (personal space, email etiquette, sharing personal info).", "61": "Completes their fair share of work and meets shared deadlines.", "62": "Engages with clubs, teams, or communities aligned with their interests.", "63": "Manages classroom or group disagreements without yelling or shutting down.", "64": "Recognizes rising frustration and applies healthy coping strategies to regulate emotions.", "65": "Identifies promptly when falling behind or confused by course material.", "66": "Sends professional emails or visits teachers outside class to request help.", "67": "Seeks academic support early rather than waiting until grades drop critically.", "68": "Knows who to contact for different issues (e.g., professor vs. academic advisor vs. accessibility counsellor).", "69": "Clearly identifies and communicates what specific help or clarification they need.", "70": "Demonstrates understanding of their disability and how it impacts their learning.", "71": "Articulates their learning needs and accommodations to educators confidently.", "72": "Identifies the specific academic accommodations they require (e.g., extra time, quiet room, tech).", "73": "Understands how to register with post-secondary Accessibility Services and book accommodated exams.", "74": "Initiates conversations with instructors at the start of a course regarding accommodations.", "75": "Recognizes when a break is needed to recharge and follows a plan to catch up on missed work.", "76": "Asks the teacher/professor to explain when an assignment or feedback is unclear."}
+  },
+  Parent: {
+    roleVal: "Parent / Caregiver",
+    code: "START-P™",
+    title: "START-P™: Parent / Caregiver Inventory (Post-Secondary)",
+    instructions: "Rate how consistently your youth currently demonstrates each skill independently using <strong>0 = Never</strong>, <strong>1 = Sometimes</strong>, <strong>2 = Often</strong>, or <strong>3 = Always / Almost Always</strong>.",
+    meta2Label: "Relationship:",
+    meta2Name: "relationship",
+    subtitles: [
+      "Executive functioning, daily living, health routines, and self-management observed at home and in the community.",
+      "Independent study habits, note-taking, test preparation, and academic follow-through.",
+      "Sensory regulation, adaptability to teaching styles, and weekly stamina.",
+      "Peer relationships, group collaboration, adult boundaries, and emotional regulation.",
+      "Self-understanding, seeking help early, and navigating post-secondary accommodations."
+    ],
+    items: {"1": "Finishes assignments without adult reminders.", "2": "Starts work and study sessions without being prompted.", "3": "Prepares necessary school materials and charges devices independently.", "4": "Switches between tasks or activities without needing help to get started.", "5": "Uses public transit (city bus) or navigates a large campus and community independently.", "6": "Uses a syllabus, calendar, or app to track schedules and due dates with little help.", "7": "Plans meals and grocery shops independently.", "8": "Prepares and cooks a basic meal independently.", "9": "Calls, emails, or messages to book their own appointments (e.g., doctor, advisor).", "10": "Locates community/campus services and attends appointments independently.", "11": "Keeps living and study spaces organized and cleans up after themselves.", "12": "Sorts, washes, dries, and folds their own laundry.", "13": "Follows a budget and manages their own money.", "14": "Maintains daily hygiene (showering, brushing teeth, clean clothes) without reminders.", "15": "Limits screen time or hobbies independently so schoolwork gets done.", "16": "Manages time well enough to arrive on time for school and commitments.", "17": "Maintains a consistent sleep schedule and manages daily medications or health routines independently.", "18": "Recognizes online scams, phishing emails, and unsafe financial requests, and protects personal information online.", "19": "Understands new information when reading textbooks or written materials independently.", "20": "Follows along and processes information during spoken explanations or lectures.", "21": "Uses hands-on practice or assistive technology effectively to learn.", "22": "Uses visuals, outlines, mind maps, or flashcards to understand new or complex topics.", "23": "Completes multi-step assignments using a rubric without step-by-step adult guidance.", "24": "Takes clear, dated, and organized notes during classes.", "25": "Reads test and assignment instructions carefully, paying attention to specific instructions (e.g., compare, list).", "26": "Prioritizes study time based on deadlines and assignment weight.", "27": "Breaks large projects into smaller chunks and avoids cramming.", "28": "Proofreads work and checks tests for errors before submitting.", "29": "Submits completed work that accurately reflects their knowledge.", "30": "Submits assignments on time without needing extensions due to planning difficulties.", "31": "Knows how to study for different test formats (multiple choice, essays, practicals).", "32": "Ensures their behaviour does not interfere with the learning of others during class.", "33": "Participates and answers questions appropriately in class settings.", "34": "Pushes through mandatory courses or topics even when not a special interest.", "35": "Uses strategies to stay engaged during long lessons on uninteresting topics.", "36": "Identifies key concepts in readings or lectures to focus study efforts.", "37": "Stays focused in large classes or busy spaces despite noises, lights, or smells.", "38": "Has a plan to manage bright lighting (e.g., tinted glasses, seating choice).", "39": "Uses effective strategies for noise sensitivity (e.g., noise-cancelling headphones, quiet zones).", "40": "Handles bothersome smells in public or shared spaces appropriately.", "41": "Recognizes what they need to learn effectively and adapts habits to fit different teaching styles and environments.", "42": "Teaches themselves new material effectively during independent study hours.", "43": "Stays on track in online, hybrid, or self-paced courses.", "44": "Manages schedules with long gaps between classes or back-to-back commitments.", "45": "Finds and uses quiet spaces to decompress and self-regulate.", "46": "Knows which sensory tools or calming strategies help them focus and uses them discreetly.", "47": "Paces energy through a full week without hitting burnout.", "48": "Plans ahead and handles noise, crowds, or transit changes on the way to school/campus so they stay calm and ready to learn.", "49": "Recognizes early signs of sensory overload or stress and takes action before getting overwhelmed.", "50": "Has a reliable support network of friends or peers.", "51": "Works comfortably alongside others in group projects or study groups.", "52": "Is open to meeting new people in classes, clubs, or community settings.", "53": "Gets along with different types of people, including assigned group members or peers.", "54": "Knows how to start a conversation with peers they know.", "55": "Connects with classmates to exchange contact info or share missed notes.", "56": "Communicates appropriately with teachers, professors, and staff.", "57": "Recognizes when they need social downtime and sets healthy boundaries.", "58": "Picks up on verbal cues during conversations and group discussions.", "59": "Reads body language to tell when someone is busy or doesn't want to talk.", "60": "Understands adult social boundaries (personal space, email etiquette, sharing personal info).", "61": "Does their fair share of work and meets group deadlines in collaborative projects.", "62": "Knows how to find clubs or communities that share their interests.", "63": "Handles disagreements or frustration without yelling or shutting down.", "64": "Recognizes when becoming frustrated and uses healthy coping strategies to calm down.", "65": "Recognizes right away when falling behind or confused by course material.", "66": "Knows how to send a professional email or ask an instructor for help.", "67": "Asks for help early rather than waiting until failing a course.", "68": "Knows who to contact for different issues (e.g., professor vs. academic advisor vs. accessibility counsellor).", "69": "Clearly identifies and communicates what help or clarification they need.", "70": "Understands their disability and how it impacts their learning.", "71": "Explains their learning needs to educators without feeling ashamed.", "72": "Knows which academic accommodations they need (e.g., extra test time, note-taking software, quiet room).", "73": "Knows how to register with Accessibility Services and book test accommodations in advance.", "74": "Feels comfortable communicating with instructors at the start of a term about accommodations.", "75": "Knows when to step away to recharge and has a plan to catch up on missed info.", "76": "Feels comfortable asking a professor or teacher to explain unclear assignments or feedback."}
+  }
+};
+
+const SECTIONS = [
+  { id: 1, name: "Independence", range: [1, 18], max: 54 },
+  { id: 2, name: "Learning", range: [19, 36], max: 54 },
+  { id: 3, name: "Environment", range: [37, 49], max: 39 },
+  { id: 4, name: "Social", range: [50, 64], max: 45 },
+  { id: 5, name: "Advocacy", range: [65, 76], max: 36 }
+];
+
+let activeRole = null;
+let currentStep = 0;
+
+function resetToHome() {
+  document.getElementById("form-view").classList.remove("active");
+  document.getElementById("landing-view").classList.add("active");
+  document.getElementById("main-title").textContent = "START-PS™ Online Inventory Portal";
+  document.getElementById("main-subtitle").textContent = "Select your respondent role below to begin. Start with the Student Inventory to generate an anonymous linking ID.";
+  window.scrollTo(0, 0);
+}
+
+function startRole(role) {
+  activeRole = role;
+  currentStep = 0;
+  const cfg = FORM_CONFIG[role];
+
+  document.getElementById("landing-view").classList.remove("active");
+  document.getElementById("form-view").classList.add("active");
+  document.getElementById("report-step").classList.remove("active");
+  document.getElementById("submit-status").className = "status-banner";
+  document.getElementById("submit-btn").disabled = false;
+
+  document.getElementById("main-title").textContent = cfg.title;
+  document.getElementById("main-subtitle").textContent = "Student Transition & Academic Readiness Tool – Post-Secondary";
+
+  document.getElementById("fs_respondent_role").value = cfg.roleVal;
+  document.getElementById("instructions-text").innerHTML = "<strong>Instructions:</strong> " + cfg.instructions;
+  document.getElementById("report-banner").textContent = `START-PS™ Focus & Support Priority Report (${cfg.code})`;
+  document.getElementById("th-max").textContent = role === "Teacher" ? "Raw / Adj. Max" : "Raw Score";
+  document.getElementById("submit-btn").textContent = `Submit ${role} Inventory ✓`;
+
+  const metaGrid = document.getElementById("meta-grid-container");
+  if (role === "Student") {
+    const randomNum = Math.floor(100000 + Math.random() * 900000);
+    const anonId = `SPS-${randomNum}`;
+    metaGrid.innerHTML = `
+      <div>
+        <label>Your Anonymous Client ID (Share with Teacher &amp; Parent):</label>
+        <div class="id-badge">${anonId}</div>
+        <input type="hidden" id="client_id" name="client_id" value="${anonId}">
+      </div>
+      <div>
+        <label for="${cfg.meta2Name}">${cfg.meta2Label}</label>
+        <input type="text" id="${cfg.meta2Name}" name="${cfg.meta2Name}" required>
+      </div>
+      <div>
+        <label for="form_date">Date:</label>
+        <input type="date" id="form_date" name="form_date" required>
+      </div>
+    `;
+  } else {
+    metaGrid.innerHTML = `
+      <div>
+        <label for="client_id">${role === "Teacher" ? "Student's" : "Youth's"} Anonymous Client ID (e.g., SPS-123456):</label>
+        <input type="text" id="client_id" name="client_id" placeholder="Enter ID provided by student" required>
+      </div>
+      <div>
+        <label for="${cfg.meta2Name}">${cfg.meta2Label}</label>
+        <input type="text" id="${cfg.meta2Name}" name="${cfg.meta2Name}" required>
+      </div>
+      <div>
+        <label for="form_date">Date:</label>
+        <input type="date" id="form_date" name="form_date" required>
+      </div>
+    `;
+  }
+  document.getElementById("form_date").valueAsDate = new Date();
+
+  const container = document.getElementById("sections-container");
+  container.innerHTML = "";
+
+  SECTIONS.forEach((sec, idx) => {
+    const stepDiv = document.createElement("div");
+    stepDiv.className = `step-page ${idx === 0 ? "active" : ""}`;
+    stepDiv.id = `step-${idx}`;
+
+    const pct = Math.round(((idx + 1) / (SECTIONS.length + 1)) * 100);
+    let html = `
+      <div class="progress-bar no-print"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="section-banner">Section ${sec.id} of 5: ${sec.name} (${sec.range[1] - sec.range[0] + 1} Items • Max: ${sec.max} pts)</div>
+      <div class="section-sub">${cfg.subtitles[idx]}</div>
+    `;
+
+    for (let q = sec.range[0]; q <= sec.range[1]; q++) {
+      html += `
+        <div class="question-row">
+          <div class="question-text"><strong>${q}.</strong> ${cfg.items[q]}</div>
+          <div class="options">
+            <label><input type="radio" name="Q${q}" value="0" required><span>0 (Never)</span></label>
+            <label><input type="radio" name="Q${q}" value="1"><span>1 (Sometimes)</span></label>
+            <label><input type="radio" name="Q${q}" value="2"><span>2 (Often)</span></label>
+            <label><input type="radio" name="Q${q}" value="3"><span>3 (Always)</span></label>
+            ${role === "Teacher" ? `<label><input type="radio" name="Q${q}" value="NA"><span>N/A</span></label>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    html += `<div class="nav-buttons no-print">`;
+    html += idx > 0 ? `<button type="button" class="secondary" onclick="changeStep(-1)">← Previous Section</button>` : `<div></div>`;
+    html += idx < SECTIONS.length - 1
+      ? `<button type="button" onclick="nextStep(${idx})">Next Section (Page Break) →</button>`
+      : `<button type="button" onclick="generateReport()">View Focus &amp; Support Priority Report →</button>`;
+    html += `</div>`;
+
+    stepDiv.innerHTML = html;
+    container.appendChild(stepDiv);
+  });
+  window.scrollTo(0, 0);
+}
+
+function nextStep(idx) {
+  const clientId = document.getElementById("client_id").value.trim();
+  if (!clientId) {
+    alert("Please enter the Student's Anonymous Client ID before continuing.");
+    return;
+  }
+
+  const currentDiv = document.getElementById(`step-${idx}`);
+  const inputs = currentDiv.querySelectorAll("input[required]");
+  for (let input of inputs) {
+    if (!currentDiv.querySelector(`input[name="${input.name}"]:checked`)) {
+      alert("Please answer all items in this section before moving to the next page.");
+      return;
+    }
+  }
+  changeStep(1);
+}
+
+function changeStep(delta) {
+  document.getElementById(`step-${currentStep}`).classList.remove("active");
+  currentStep += delta;
+  document.getElementById(`step-${currentStep}`).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function getTier(needPct) {
+  if (needPct >= 60) return { label: "High Priority Focus Area", cls: "tier-high", color: "#d93829" };
+  if (needPct >= 35) return { label: "Targeted Skill Building", cls: "tier-mid", color: "#e09f1f" };
+  return { label: "Emerging Strength (Maintain)", cls: "tier-low", color: "#388e3c" };
+}
+
+function generateReport() {
+  const lastStep = document.getElementById(`step-${SECTIONS.length - 1}`);
+  const inputs = lastStep.querySelectorAll("input[required]");
+  for (let input of inputs) {
+    if (!lastStep.querySelector(`input[name="${input.name}"]:checked`)) {
+      alert("Please answer all items in Section 5 before viewing your report.");
+      return;
+    }
+  }
+
+  let totalRaw = 0;
+  let totalAdjMax = 0;
+
+  const results = SECTIONS.map(sec => {
+    let raw = 0;
+    let naCount = 0;
+    for (let q = sec.range[0]; q <= sec.range[1]; q++) {
+      const val = document.querySelector(`input[name="Q${q}"]:checked`).value;
+      if (val === "NA") naCount++;
+      else raw += parseInt(val, 10);
+    }
+    const adjMax = sec.max - (naCount * 3);
+    const readiness = adjMax > 0 ? Math.round((raw / adjMax) * 100) : 0;
+    const need = 100 - readiness;
+
+    totalRaw += raw;
+    totalAdjMax += adjMax;
+
+    document.getElementById(`score_${sec.name.toLowerCase()}_raw`).value = `${raw}/${adjMax}`;
+    document.getElementById(`score_${sec.name.toLowerCase()}_readiness`).value = `${readiness}%`;
+    document.getElementById(`score_${sec.name.toLowerCase()}_need`).value = `${need}%`;
+
+    return { ...sec, raw, adjMax, readiness, need, tier: getTier(need) };
+  });
+
+  const overallReadiness = totalAdjMax > 0 ? Math.round((totalRaw / totalAdjMax) * 100) : 0;
+  const overallNeed = 100 - overallReadiness;
+  document.getElementById("score_overall_readiness").value = `${overallReadiness}%`;
+  document.getElementById("score_overall_need").value = `${overallNeed}%`;
+
+  const clientId = document.getElementById("client_id").value.trim();
+  document.getElementById("fs_subject").value = `${FORM_CONFIG[activeRole].code} Submission — Client ID: ${clientId}`;
+
+  const ranked = [...results].sort((a, b) => b.need - a.need);
+
+  document.getElementById("report-meta").textContent =
+    `Client ID: ${clientId} • Respondent: ${activeRole} • Date: ${document.getElementById("form_date").value}`;
+
+  document.getElementById("priority-bars").innerHTML = ranked.map((r, i) => `
+    <div class="bar-item">
+      <div class="bar-header">
+        <span>#${i + 1} Focus Area: ${r.name}</span>
+        <span class="tier-pill ${r.tier.cls}">${r.tier.label}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${r.need}%; background:${r.tier.color};"></div>
+      </div>
+      <div class="bar-meta">
+        <span>Support / Growth Opportunity: ${r.need}%</span>
+        <span>Current Readiness: ${r.readiness}% (${r.raw} / ${r.adjMax})</span>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("breakdown-body").innerHTML = ranked.map(r => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.raw} / ${r.adjMax}</td>
+      <td>${r.readiness}%</td>
+      <td>${r.need}%</td>
+      <td><span class="tier-pill ${r.tier.cls}">${r.tier.label}</span></td>
+    </tr>
+  `).join("") + `
+    <tr style="background:#f8fafc; font-weight:700;">
+      <td>OVERALL COMPOSITE</td>
+      <td>${totalRaw} / ${totalAdjMax}</td>
+      <td>${overallReadiness}%</td>
+      <td>${overallNeed}%</td>
+      <td>—</td>
+    </tr>
+  `;
+
+  document.getElementById(`step-${currentStep}`).classList.remove("active");
+  document.getElementById("report-step").classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+// Auto-select role if ?role=student, ?role=teacher, or ?role=parent is in the URL
+const urlParams = new URLSearchParams(window.location.search);
+const preRole = urlParams.get("role");
+if (preRole) {
+  const formatted = preRole.charAt(0).toUpperCase() + preRole.slice(1).toLowerCase();
+  if (FORM_CONFIG[formatted]) {
+    startRole(formatted);
+  }
+}
+
+// AJAX Submission to Formspree so the user stays on their Priority Report page
+document.getElementById("active-formspree-form").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const endpoint = FORMSPREE_ENDPOINTS[activeRole];
+  const statusEl = document.getElementById("submit-status");
+  const submitBtn = document.getElementById("submit-btn");
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Submitting...";
+
+  try {
+    const formData = new FormData(e.target);
+    const response = await fetch(endpoint, {
+      method: "POST",
+      body: formData,
+      headers: { "Accept": "application/json" }
+    });
+
+    if (response.ok) {
+      statusEl.className = "status-banner status-success";
+      statusEl.textContent = `✓ Submitted successfully! Your ${activeRole} inventory (Client ID: ${document.getElementById("client_id").value}) has been recorded.`;
+      submitBtn.textContent = "Submitted ✓";
+    } else {
+      const data = await response.json();
+      statusEl.className = "status-banner status-error";
+      statusEl.textContent = data.errors ? data.errors.map(err => err.message).join(", ") : "Submission error. Please verify your Formspree endpoint URL.";
+      submitBtn.disabled = false;
+      submitBtn.textContent = `Submit ${activeRole} Inventory ✓`;
+    }
+  } catch (err) {
+    statusEl.className = "status-banner status-error";
+    statusEl.textContent = "Network error while submitting. Please check your connection and try again.";
+    submitBtn.disabled = false;
+    submitBtn.textContent = `Submit ${activeRole} Inventory ✓`;
+  }
+});
+</script>
+</body>
+</html>
